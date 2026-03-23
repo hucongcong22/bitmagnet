@@ -147,6 +147,27 @@ func (t TorrentContentQuery) Search(
 		options = append(options, q.Where(search.TorrentContentInfoHashCriteria(infoHashes...)))
 	}
 
+	applyDefaultContentTypeFilter := true
+	if input.Facets != nil {
+		if contentTypeFacet, ok := input.Facets.ContentType.ValueOK(); ok && contentTypeFacet != nil {
+			if _, filterOk := contentTypeFacet.Filter.ValueOK(); filterOk {
+				applyDefaultContentTypeFilter = false
+			}
+		}
+	}
+	if applyDefaultContentTypeFilter {
+		options = append(options, q.Where(search.TorrentContentTypeCriteria(
+			model.ContentTypeMovie,
+			model.ContentTypeTvShow,
+			model.ContentTypeMusic,
+			model.ContentTypeEbook,
+			model.ContentTypeComic,
+			model.ContentTypeAudiobook,
+			model.ContentTypeGame,
+			model.ContentTypeSoftware,
+		)))
+	}
+
 	fullOrderBy := maps.NewInsertMap[search.TorrentContentOrderBy, search.OrderDirection]()
 
 	for _, ob := range input.OrderBy {

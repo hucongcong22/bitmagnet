@@ -51,14 +51,12 @@ workflows:
                   set_content_type: software
                 else_action: unmatched
             # match xxx:
-            - if_else:
-                condition:
-                  and:
-                    - "torrent.files.map(f, (f.extension in extensions.video || f.extension in extensions.image) ? f.size : - f.size).sum() > 0"
-                    - "([torrent.baseName] + torrent.files.map(f, f.basePath)).join(' ').matches(keywords.xxx)"
-                if_action:
-                  set_content_type: xxx
-                else_action: unmatched
+    - if_else:
+        condition:
+          and:
+            - "torrent.files.map(f, (f.extension in extensions.video || f.extension in extensions.image) ? f.size : - f.size).sum() > 0"
+            - "([torrent.baseName] + torrent.files.map(f, f.basePath)).join(' ').matches(keywords.xxx)"
+        if_action: delete
     # if the name contains a full date, attach it to the result as it's a good indicator of content type:
     - find_match:
         - parse_date
@@ -87,6 +85,10 @@ workflows:
             # parse video-related attributes from the torrent name;
             # if the content type wasn't previously specified and the name format doesn't suggest a movie or TV show, a "no match" will be returned:
             - parse_video_content
+    # delete torrents with unknown content type:
+    - if_else:
+        condition: "result.contentType == contentType.unknown"
+        if_action: delete
     # if content isn't already attached, and a base title has been parsed, then search for the content, either from the local `content` table or an API integration:
     - if_else:
         condition: "!result.hasAttachedContent && result.hasBaseTitle"

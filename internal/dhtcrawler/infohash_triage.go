@@ -68,8 +68,13 @@ func (c *crawler) runInfoHashTriage(ctx context.Context) {
 				c.dao.TorrentsTorrentSource,
 				c.dao.Torrent.InfoHash.EqCol(c.dao.TorrentsTorrentSource.InfoHash),
 				c.dao.TorrentsTorrentSource.Source.Eq("dht"),
+			).LeftJoin(
+				c.dao.TorrentContent,
+				c.dao.Torrent.InfoHash.EqCol(c.dao.TorrentContent.InfoHash),
 			).Where(
 				c.dao.Torrent.InfoHash.In(valuers...),
+				c.dao.TorrentContent.ContentType.NotIn("xxx"),
+				c.dao.TorrentContent.ContentType.IsNotNull(),
 			).UnderlyingDB().Find(&result).Error; queryErr != nil {
 				c.logger.Errorf("failed to search existing torrents: %s", queryErr.Error())
 				break

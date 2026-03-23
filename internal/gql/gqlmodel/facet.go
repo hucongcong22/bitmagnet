@@ -244,10 +244,26 @@ func aggs[T any, Agg comparable](
 }
 
 func contentTypeAggs(items q.AggregationItems) ([]gen.ContentTypeAgg, error) {
-	return aggs(items, model.ParseContentType,
+	aggs, err := aggs(items, model.ParseContentType,
 		func(value *model.ContentType, label string, count uint, isEstimate bool) gen.ContentTypeAgg {
 			return gen.ContentTypeAgg{Value: value, Label: label, Count: int(count), IsEstimate: isEstimate}
 		})
+	if err != nil {
+		return nil, err
+	}
+
+	filtered := make([]gen.ContentTypeAgg, 0, len(aggs))
+	for _, agg := range aggs {
+		if agg.Value == nil {
+			continue
+		}
+		if *agg.Value == model.ContentTypeXxx {
+			continue
+		}
+		filtered = append(filtered, agg)
+	}
+
+	return filtered, nil
 }
 
 func torrentSourceAggs(items q.AggregationItems) ([]gen.TorrentSourceAgg, error) {

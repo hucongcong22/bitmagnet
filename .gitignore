@@ -40,3 +40,127 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+*.prof
+*.raw
+*.pb.go
+
+# Logs
+*.log
+logs/
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage
+*.coverage
+*.cover
+coverage/
+cover/
+
+# Build
+build/
+bin/
+dist/
+release/
+obj/
+*.a
+*.lib
+
+# Temporary files
+tmp/
+temp/
+.tmp/
+.tmp
+*.tmp
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Database
+*.sql
+*.db
+*.sqlite
+*.sqlite3
+redis.log
+
+# Cache
+.cache/
+.cache
+.parquet_cache
+*.parquet
+
+# Local config overrides
+local.*
+*.local
+.override
+
+# Debugging
+.debug/
+.debug
+*.debug
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Documentation generated
+docs/generated/
+*.mdx
+
+# Config files
+config.local.yml
+config.local.yaml
+*.local.yml
+*.local.yaml
+*.local.json
+*.local.toml
+.secrets
+*.secret
+*.secrets
+credentials.json
+credentials.yaml
+credentials.yml
+service-account.json
+*.key
+*.pem
+.crt
+ca.crt
+/.prettierrc
+/air.toml
+/.run/bitmagnet.run.xml
+/.run/bitmagnet_worker.xml
+/.run/bitmagnet_worker_http_server.xml
+/config.yml
+/.vscode/extensions.json
+/.run/Go_Test_All.xml
+/.vscode/launch.json
+/.vscode/settings.json
+/.vscode/tasks.json

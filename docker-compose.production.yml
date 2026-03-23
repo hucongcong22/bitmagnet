@@ -1,0 +1,92 @@
+# bitmagnet with VPN and PostgreSQL (minimal production setup)
+services:
+  bitmagnet:
+    container_name: bitmagnet
+    image: ghcr.io/bitmagnet-io/bitmagnet:latest
+    # 从源码构建（如需修改代码）：
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    volumes:
+      - ./config:/root/.config/bitmagnet
+      - ./data/bitmagnet:/root/.local/share/bitmagnet
+    restart: unless-stopped
+    environment:
+      - LOG_FILE_ROTATOR_ENABLED=true
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-your_password_here}
+      - POSTGRES_DB=${POSTGRES_DB:-bitmagnet}
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      # - TMDB_API_KEY=your_api_key
+    network_mode: service:gluetun
+    depends_on:
+      postgres:
+        condition: service_healthy
+      gluetun:
+        condition: service_healthy
+    command:
+      - worker
+      - run
+      - --all
+
+  gluetun:
+    container_name: bitmagnet-gluetun
+    image: qmcgaw/gluetun:latest
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "3333:3333"
+      - "3334:3334/tcp"
+      - "3334:3334/udp"
+    environment:
+      - VPN_SERVICE_PROVIDER=${VPN_SERVICE_PROVIDER:-airvpn}
+      - VPN_TYPE=${VPN_TYPE:-openvpn}
+      - OPENVPN_USER=${OPENVPN_USER:-your_vpn_username}
+      - OPENVPN_PASSWORD=${OPENVPN_PASSWORD:-your_vpn_password}
+      - SERVER_REGIONS=${SERVER_REGIONS:-United States}
+      - TZ=${TZ:-Asia/Shanghai}
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    restart: always
+    extra_hosts:
+      - "postgres:192.168.55.11"
+    networks:
+      bitmagnet:
+        ipv4_address: 192.168.55.10
+    healthcheck:
+      test: ["CMD", "gluetun", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: bitmagnet-postgres
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    networks:
+      bitmagnet:
+        ipv4_address: 192.168.55.11
+    shm_size: 1g
+    restart: unless-stopped
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-your_password_here}
+      - POSTGRES_DB=${POSTGRES_DB:-bitmagnet}
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - TZ=${TZ:-Asia/Shanghai}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+networks:
+  bitmagnet:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 192.168.55.0/24
+          gateway: 192.168.55.1
